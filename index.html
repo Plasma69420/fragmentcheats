@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fragment — Cheap. Undetected. Proficient.</title>
+  <link rel="icon" href="assets/brand/avatar.png" type="image/png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="assets/styles.css?v=32">
+</head>
+<body>
+  <div id="loader">
+    <img src="assets/brand/avatar.png" alt="" width="72" height="72">
+    <div class="track"><i id="load-bar"></i></div>
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="#/"><img src="assets/brand/avatar.png" alt="" width="30" height="30"><span>Fragment</span></a>
+    <nav id="tabs">
+      <a href="#/" data-icon="store">Shop</a>
+      <a href="#/products" data-icon="bolt">Best sellers</a>
+      <a href="#/reviews" data-icon="star">Reviews</a>
+      <a href="#/guides" data-icon="book">Guides</a>
+      <a href="#/status" data-icon="bars">Status</a>
+      <a href="#/support" data-icon="chat">Support</a>
+    </nav>
+    <div class="actions">
+      <a href="#/products" aria-label="Search" data-icon="search"></a>
+      <a id="nav-discord" href="#/support" aria-label="Discord"><i data-brand="discord"></i></a>
+      <a class="cart" href="#/cart" aria-label="Cart" data-icon="cart"><em id="cart-count" hidden></em></a>
+      <a class="signin" href="#/login" data-icon="users">Sign in</a>
+    </div>
+  </header>
+
+  <main id="view"></main>
+
+  <footer>
+    <div class="wrap cols">
+      <div>
+        <a class="brand" href="#/"><img src="assets/brand/avatar.png" alt="" width="34" height="34"><span>Fragment</span></a>
+        <p>Fortnite Private and Temp Spoofer. Support on our Discord.</p>
+        <div class="pay-row" id="pay-row"></div>
+      </div>
+      <div><h4>Shop</h4><ul id="categories"></ul></div>
+      <div><h4>Help</h4><ul>
+        <li><a href="#/support">Support center</a></li>
+        <li><a href="#/reviews">Reviews</a></li>
+        <li><a id="foot-discord" href="#/support">Discord</a></li>
+        <li><a href="#/keys">Your orders</a></li>
+        <li><a href="#/claim">Claim</a></li>
+        <li><a href="#/affiliates">Affiliates</a></li>
+      </ul></div>
+      <div><h4>Legal</h4><ul>
+        <li><a href="#/terms">Terms</a></li>
+        <li><a href="#/privacy">Privacy</a></li>
+        <li><a href="#/refund">Refunds</a></li>
+      </ul></div>
+    </div>
+    <div class="wrap bottom">
+      <span>© 2026 Fragment</span>
+      <span>Product names are trademarks of their owners. Fragment is not affiliated with any game publisher.</span>
+    </div>
+  </footer>
+
+  <dialog id="cart-drawer" aria-label="Your cart"></dialog>
+
+  <script src="assets/config.js?v=32"></script>
+  <script src="assets/legal.js?v=32"></script>
+  <script src="assets/app.js?v=32"></script>
+</body>
+</html>
