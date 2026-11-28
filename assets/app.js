@@ -139,9 +139,7 @@ function hero() {
     el("div", { class: "hero-body" },
       el("a", { class: allClean ? "pill" : "pill warn", href: "/status" }, el("i"),
         allClean ? "All products undetected" : clean + " of " + store.products.length + " products undetected"),
-      el("h1", { "aria-label": "Frag out with the best cheats." },
-        el("span", { class: "frag" }, el("img", { src: "assets/brand/f-mark.svg", alt: "", class: "frag-f" }), "rag out"),
-        el("em", {}, "with the best cheats.")),
+      el("h1", {}, "Frag out with ", el("em", {}, "the best cheats.")),
       el("p", {}, "Fortnite Private and Temp Spoofer, built for players who want the edge. Pick your duration, check the live status and drop in."),
       search,
       el("div", { class: "popular" }, el("small", {}, "Popular"), ...store.products.map(product =>
