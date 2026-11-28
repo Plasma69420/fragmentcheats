@@ -114,7 +114,7 @@ function showProducts(term) {
 
 function scrollDown() {
   const button = el("button", { type: "button", class: "down", "aria-label": "Scroll down" }, "⌄");
-  button.addEventListener("click", () => document.querySelector(".flow").closest("section").scrollIntoView({ behavior: "smooth" }));
+  button.addEventListener("click", () => $("products").scrollIntoView({ behavior: "smooth" }));
   return button;
 }
 
@@ -738,7 +738,7 @@ function render() {
   else if (page === "support") content = supportPage();
   else if (page === "login" || page === "keys") content = signInPage();
   else if (Object.hasOwn(PAGES, page)) content = simplePage(PAGES[page][0], ...PAGES[page][1]());
-  else content = [hero(), steps(), showcase(), reviews(), faq()];
+  else content = [hero(), catalogue(), steps(), showcase(), reviews(), faq()];
   view.replaceChildren(...content);
   reveal();
   document.body.classList.toggle("home", Boolean(view.querySelector(".hero")));
