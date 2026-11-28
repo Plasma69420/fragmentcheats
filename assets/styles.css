@@ -334,38 +334,11 @@ a.channel:hover, button.channel:hover, .quick:hover { border-color: var(--accent
 .line .btn { height: 28px; }
 .line { align-items: center; }
 
-.signin-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); flex: 1; min-height: 100vh; }
-.signin-side { display: flex; flex-direction: column; padding: 20px 48px; }
-.signin-side > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.signin-body { width: min(340px, 100%); margin: auto; padding-block: 48px; }
 .tag { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid var(--edge); border-radius: 99px; font-size: 12px; }
 .tag .icon { color: var(--accent); }
-.signin-body h1 { margin: 16px 0 12px; font-size: 38px; font-weight: 600; letter-spacing: -.035em; }
-.signin-body > p { font-size: 13px; line-height: 1.7; color: #d3cde0; }
 .switcher { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 26px 0 22px; padding: 4px; border: 1px solid var(--edge); border-radius: 13px; background: var(--card); }
 .switcher button { height: 38px; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
 .switcher button[aria-pressed="true"] { background: var(--raised); color: var(--text); }
-.signin-body form { display: flex; flex-direction: column; gap: 10px; }
-.signin-body label { font-size: 12px; font-weight: 600; }
-.signin-body input { height: 46px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 11px; background: #1b1727; color: var(--text); }
-.signin-body input:focus { outline: 2px solid var(--accent); }
-.signin-body .btn { margin-top: 12px; }
-.signin-side > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--edge); font-size: 11px; color: var(--muted); }
-.signin-side > footer nav { display: flex; gap: 14px; }
-.signin-art { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: 24px; margin: 8px; padding: 32px; border: 1px solid rgba(162, 28, 240, .4); border-radius: 24px; background: #0b0616; overflow: hidden; container-type: size; }
-.signin-art::after { content: ""; position: absolute; inset: 55% 0 0; z-index: -1; background: linear-gradient(transparent, rgba(10, 6, 18, .97) 75%); }
-.pair { --size: max(100cqw, 100cqh); position: absolute; z-index: -2; top: 0; left: calc((100cqw - var(--size)) * .15); width: var(--size); height: var(--size); overflow: hidden; }
-.pair img { position: absolute; top: 0; left: 0; width: 194.2%; max-width: none; }
-.sample { width: min(290px, 100%); margin-top: 48px; padding: 16px; background: rgba(22, 12, 38, .86); backdrop-filter: blur(8px); }
-.sample header { display: flex; justify-content: space-between; padding-bottom: 8px; font-size: 13px; }
-.sample small { display: block; font-size: 11px; color: var(--muted); }
-.sample-order { display: flex; align-items: center; gap: 11px; padding-block: 10px; border-top: 1px solid var(--edge); font-size: 12px; }
-.sample-order img { border-radius: 9px; }
-.sample-order div:last-child { margin-left: auto; text-align: right; }
-.sample-order .ok { color: #5fe39a; }
-.signin-pitch { align-self: flex-start; margin-top: auto; }
-@container (max-width: 760px) { .sample { display: none; } }
-.signin-pitch h2 { max-width: 340px; margin-bottom: 16px; font-size: 30px; line-height: 1.1; font-weight: 600; letter-spacing: -.03em; }
 
 .nav { width: min(1360px, 100% - 32px); gap: 16px; padding: 12px 12px; transition: width .45s cubic-bezier(.2, .8, .2, 1), padding .45s, background .35s, border-color .35s, box-shadow .35s; }
 .nav > .brand, .nav > .actions { flex: none; }
@@ -540,12 +513,37 @@ a.pill:hover { border-color: var(--accent); }
 .feature-art { border-color: var(--edge); }
 body::before { display: none; }
 
+.signin-page { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 24px; min-height: 100vh; padding: 20px 16px 28px; }
+.signin-page > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }
+.signin-card { width: min(560px, 100%); margin-block: auto; overflow: hidden; border: 1px solid var(--edge); border-radius: 24px; background: #181422; }
+.signin-banner { display: block; width: 100%; height: auto; }
+.signin-body { padding: 28px clamp(20px, 7vw, 56px) 34px; }
+.signin-body h1 { font-size: 30px; font-weight: 600; letter-spacing: -.03em; text-align: center; }
+.signin-body > p { margin-top: 8px; font-size: 13px; text-align: center; color: var(--muted); }
+.switcher { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 22px 0 20px; padding: 4px; border: 1px solid var(--edge); border-radius: 13px; background: #120e1b; }
+.switcher button { height: 40px; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+.switcher button[aria-pressed="true"] { background: var(--raised); color: var(--text); }
+.signin-body form { display: flex; flex-direction: column; gap: 10px; }
+.signin-body label { font-size: 12px; font-weight: 600; }
+.signin-body input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 12px; background: #120e1b; color: var(--text); font-size: 14px; }
+.signin-body input:focus { outline: 2px solid var(--accent); }
+.signin-body .btn { height: 48px; margin-top: 10px; }
+.signin-body .note { margin-top: 0; text-align: center; }
+.signin-page > footer { display: flex; gap: 18px; font-size: 12px; color: var(--muted); }
+.signin-page > footer a:hover { color: var(--text); }
+
+.signin-page { position: relative; isolation: isolate; overflow: hidden; background: #07040d url("brand/snow-bg.svg") center / cover no-repeat; }
+.snow { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.snow i { position: absolute; top: -40px; width: var(--size); height: calc(var(--size) * .7); border-radius: 50%; background: #e4d4ff; filter: blur(1.5px); animation: snowfall linear infinite; }
+.snow i.crystal { height: var(--size); border-radius: 0; background: url("brand/snowflake.svg") center / contain no-repeat; filter: none; }
+@keyframes snowfall { to { transform: translate(60px, calc(100vh + 80px)) rotate(200deg); } }
+@media (prefers-reduced-motion: reduce) { .snow i { animation: none; top: calc(var(--size) * 6); } }
+
 @media (max-width: 960px) {
   .flow { flex-direction: column; }
   .flow-arrow { rotate: 90deg; }
   .state-top, .reviews-page .review-layout { grid-template-columns: minmax(0, 1fr); }
-  .product-top, .product-info, .signin-page { grid-template-columns: minmax(0, 1fr); }
-  .signin-art { height: 620px; }
+  .product-top, .product-info { grid-template-columns: minmax(0, 1fr); }
   .review-layout { grid-template-columns: minmax(0, 1fr); }
   .channels { grid-template-columns: 1fr; }
   .nav { position: static; flex-wrap: wrap; justify-content: space-between; }
@@ -565,6 +563,5 @@ body::before { display: none; }
   .search .btn { width: 100%; }
   .daily { padding: 24px; }
   .perks, .checkout-actions { grid-template-columns: 1fr; }
-  .signin-side { padding: 20px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-art, .embers i, .order, .bar i::after, .order-badge::before { animation: none !important; } html { scroll-behavior: auto; }  }

@@ -108,8 +108,7 @@ let query = "";
 
 function showProducts(term) {
   query = term.trim().toLowerCase();
-  if (window.location.hash === "#/products") render();
-  else window.location.hash = "#/products";
+  navigate("/products");
 }
 
 function scrollDown() {
@@ -138,14 +137,14 @@ function hero() {
       return ember;
     })),
     el("div", { class: "hero-body" },
-      el("a", { class: allClean ? "pill" : "pill warn", href: "#/status" }, el("i"),
+      el("a", { class: allClean ? "pill" : "pill warn", href: "/status" }, el("i"),
         allClean ? "All products undetected" : clean + " of " + store.products.length + " products undetected"),
       el("h1", {}, "Own and dominate the lobby."),
       el("p", {}, "Fortnite Private and Temp Spoofer, built for players who want the edge. Pick your duration, check the live status and drop in."),
       search,
       el("div", { class: "popular" }, el("small", {}, "Popular"), ...store.products.map(product =>
-        el("a", { href: "#/product/" + product.id }, product.name)),
-        el("a", { href: "#/guides" }, "Setup guides"), el("a", { href: "#/status" }, "Live status")),
+        el("a", { href: "/product/" + product.id }, product.name)),
+        el("a", { href: "/guides" }, "Setup guides"), el("a", { href: "/status" }, "Live status")),
       el("div", { class: "pay" }, el("small", {}, "Pay with"), ...paymentChips())),
     scrollDown());
 }
@@ -221,9 +220,9 @@ function faq() {
     ["What happens after I pay?", "Delivery details are shown at checkout once a payment provider is connected."],
     ["Will I get banned for using your cheats?", "No software can guarantee you will never be detected. Use these products at your own risk."],
     ["Which payment methods can I use?", "The methods available are the ones listed by the checkout page."],
-    ["What if my key does not work?", "Contact support. The Refund Policy explains when a refund applies."],
-    ["How can I trust Fragment?", "Check the Status page and real customer reviews before you buy, and ask support anything first."],
-    ["Do you accept media creators?", "Reach out through Support and tell us about your channel."]
+    ["What if my key does not work?", "Message us on Discord. The Refund Policy explains when a refund applies."],
+    ["How can I trust Fragment?", "Check the Status page and real customer reviews before you buy, and ask us anything on Discord first."],
+    ["Do you accept media creators?", "Reach out on our Discord and tell us about your channel."]
   ];
   return el("section", { class: "wrap block faq faq-block" },
     heading("FAQ", "Quick answers before you buy."),
@@ -243,7 +242,7 @@ function guidePage() {
     result.textContent = "Guide lookup is not connected yet, so your email was not sent anywhere.";
   });
   return [el("section", { class: "guide" },
-    el("a", { class: "guide-back", href: "#/" }, "← Store"),
+    el("a", { class: "guide-back", href: "/" }, "← Store"),
     el("img", { src: LOGO, alt: "" }),
     el("span", {}, "FRAGMENT"),
     el("h1", {}, "Welcome to the", el("br"), "Product Guide"),
@@ -251,10 +250,12 @@ function guidePage() {
     form)];
 }
 
+const policyPath = key => key === "refund" ? "/refunds" : "/" + key;
+
 function legalPage(doc) {
   const tabs = el("nav", { class: "doc-tabs", "aria-label": "Policies" },
     ...[["terms", "Terms"], ["privacy", "Privacy"], ["refund", "Refunds"]].map(([key, label]) =>
-      el("a", window.LEGAL[key] === doc ? { href: "#/" + key, class: "active" } : { href: "#/" + key }, label)));
+      el("a", window.LEGAL[key] === doc ? { href: policyPath(key), class: "active" } : { href: policyPath(key) }, label)));
   return [el("div", { class: "page" }, tabs, el("div", { class: "sheet doc" },
     el("h1", {}, doc.title),
     el("p", { class: "note" }, "Last updated: " + window.LEGAL.updated),
@@ -264,7 +265,7 @@ function legalPage(doc) {
 
 function pageHead(name, title, sub) {
   return [
-    el("div", { class: "crumbs" }, el("a", { href: "#/" }, "Home"), "›", el("span", {}, name)),
+    el("div", { class: "crumbs" }, el("a", { href: "/" }, "Home"), "›", el("span", {}, name)),
     el("h1", { class: "page-title" }, title),
     el("p", { class: "page-sub" }, sub)
   ];
@@ -329,92 +330,6 @@ function reviewsPage() {
       el("div", {}, el("div", { class: "split" }, filters, sort), total, list, more)))];
 }
 
-const HELP = [
-  ["Orders", "What happens after I pay?", "Delivery details are shown at checkout once a payment provider is connected."],
-  ["Orders", "Where do I find my order number?", "It is on your order confirmation once ordering is open."],
-  ["Orders", "I did not get my key", "Check your spam folder, then contact support with the email you used."],
-  ["Payments", "Which payment methods can I use?", "The methods available are the ones listed by the checkout page."],
-  ["Payments", "Do you give refunds?", "See the Refund Policy for when a refund applies."],
-  ["Products", "What if my key does not work?", "Contact support with your order number and a screenshot of the error."],
-  ["Products", "How do I set up my product?", "Open the Guides page and follow the steps for your product."],
-  ["Spoofer", "What does the Temp Spoofer do?", "It is a temporary HWID spoofer. Check its product page for requirements before buying."],
-  ["Spoofer", "Can using these get me banned?", "Yes. No software can guarantee it will not be detected. Use at your own risk."]
-];
-
-function supportPage() {
-  const search = el("input", { type: "search", placeholder: "Search help, like \"key not working\"", "aria-label": "Search help" });
-  const filters = el("div", { class: "filters" });
-  const list = el("div", { class: "faq" });
-  let chosen = "All";
-
-  function show() {
-    const term = search.value.trim().toLowerCase();
-    const matches = HELP.filter(([topic, question, answer]) =>
-      (chosen === "All" || topic === chosen) && (question + " " + answer).toLowerCase().includes(term));
-    list.replaceChildren(...(matches.length
-      ? matches.map(([, question, answer]) => el("details", {}, el("summary", {}, question), el("p", {}, answer)))
-      : [el("p", { class: "note" }, "No help article matches that search.")]));
-    for (const button of filters.children) button.setAttribute("aria-pressed", String(button.textContent === chosen));
-  }
-
-  for (const topic of ["All", ...new Set(HELP.map(item => item[0]))]) {
-    const button = el("button", { type: "button" }, topic);
-    button.addEventListener("click", () => { chosen = topic; show(); });
-    filters.append(button);
-  }
-  search.addEventListener("input", show);
-  show();
-
-  const channel = (brand, name, title, text, url, action) => {
-    const live = isHttps(url);
-    return el(live ? "a" : "div", live ? { class: "card channel " + name, href: url, target: "_blank", rel: "noopener" } : { class: "card channel " + name },
-      el("i", {}, brand ? brandIcon(brand) : icon("chat")),
-      el("h3", {}, title), el("p", {}, text),
-      el("b", {}, live ? action + "  ↗" : "Link not set yet"));
-  };
-  const quick = (iconName, title, text, href) => el("a", { class: "card quick", href },
-    icon(iconName), el("div", {}, el("b", {}, title), el("small", {}, text)), el("span", {}, "›"));
-
-  const toTicket = el("button", { type: "button", class: "card channel ticket-link" },
-    el("i", {}, icon("chat")), el("h3", {}, "Send a ticket"),
-    el("p", {}, "No Discord? Fill in the form with everything we need."), el("b", {}, "Write a ticket  →"));
-
-  const field = (label, control) => el("label", {}, label, control);
-  const email = el("input", { type: "email", required: "", placeholder: "you@example.com", autocomplete: "email" });
-  const topic = el("select", { required: "" }, el("option", { value: "" }, "Choose a topic"),
-    ...["Order", "Payment", "Product", "Refund", "Other"].map(name => el("option", {}, name)));
-  const message = el("textarea", { required: "", rows: "5", placeholder: "What happened? Add any error message you saw." });
-  const result = el("p", { class: "note", "aria-live": "polite" });
-  const form = el("form", { class: "card ticket", id: "ticket" },
-    el("h2", {}, "Send a ticket"),
-    el("p", { class: "note" }, "Add your order number if it is about an order."),
-    field("Email", email),
-    field("Order number (optional)", el("input", { type: "text", maxlength: "40" })),
-    field("Topic", topic),
-    field("Message", message),
-    el("button", { type: "submit", class: "btn primary big" }, "Send ticket"),
-    result);
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    result.textContent = "Tickets are not connected yet, so nothing was sent.";
-  });
-  toTicket.addEventListener("click", () => { form.scrollIntoView({ block: "center" }); email.focus({ preventScroll: true }); });
-
-  return [el("div", { class: "wrap sub-page" },
-    ...pageHead("Support", "How can we help?", "Join our server for support, or search the help articles."),
-    el("div", { class: "search help-search" }, icon("search"), search),
-    el("div", { class: "channels" },
-      channel("discord", "discord", "Join our server for support", "Open a ticket in our Discord with your order number and we will help.", store.discordUrl, "Join the Discord"),
-      toTicket),
-    el("div", { class: "channels" },
-      quick("key", "Find my order", "Open your client area", "#/keys"),
-      quick("bolt", "Key not working?", "See when refunds apply", "#/refund"),
-      quick("book", "Setup help", "Open the product guide", "#/guides")),
-    el("div", { class: "columns" },
-      el("div", {}, heading("Help articles"), filters, list),
-      form))];
-}
-
 const cart = [];
 const cartTotal = () => cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
@@ -433,7 +348,7 @@ function statusPage() {
   const detail = !affected.length ? "Every Fragment product is marked undetected."
     : affected.map(product => product.name + ": " + (product.status ?? "status not set")).join(" · ");
 
-  const row = (product, key) => el("a", { class: "card state-card " + key, href: "#/product/" + product.id },
+  const row = (product, key) => el("a", { class: "card state-card " + key, href: "/product/" + product.id },
     productArt(product, "thumb"),
     el("div", {}, el("b", {}, product.name), el("small", {}, product.category), statusDot(product)),
     el("div", {}, el("small", {}, "From"), el("b", {}, fromPrice(product))));
@@ -471,7 +386,7 @@ function renderDrawer() {
 
   let body;
   if (!cart.length) {
-    const shop = el("a", { class: "btn ghost", href: "#/products" }, "Shop products");
+    const shop = el("a", { class: "btn ghost", href: "/products" }, "Shop products");
     shop.addEventListener("click", () => drawer.close());
     body = el("div", { class: "drawer-empty" }, icon("cart"), el("b", {}, "Your cart is empty"),
       el("p", {}, "Add a product and it shows up here."), shop);
@@ -537,7 +452,7 @@ function checklist(items) {
 }
 
 function productCard(product) {
-  return el("a", { class: "card product", href: "#/product/" + product.id },
+  return el("a", { class: "card product", href: "/product/" + product.id },
     productArt(product),
     el("div", { class: "card-body" },
       statusDot(product),
@@ -594,7 +509,7 @@ function productPage(product) {
   const others = store.products.filter(other => other !== product);
 
   return [el("div", { class: "wrap sub-page" },
-    el("div", { class: "crumbs" }, el("a", { href: "#/" }, "Home"), "›", el("a", { href: "#/products" }, product.category), "›", el("span", {}, product.name)),
+    el("div", { class: "crumbs" }, el("a", { href: "/" }, "Home"), "›", el("a", { href: "/products" }, product.category), "›", el("span", {}, product.name)),
     el("div", { class: "product-top" },
       el("div", {},
         productArt(product, "feature-art"),
@@ -619,7 +534,7 @@ function productPage(product) {
             el("div", {}, el("small", {}, "Total"), total),
             el("div", { class: "stepper" }, step("Decrease quantity", -1, "−"), amount, step("Increase quantity", 1, "+"))),
           el("div", { class: "checkout-actions" }, buy, add),
-          checklist(["Card and crypto at checkout", "Status shown live", "Support on Discord"]),
+          checklist(["Card and crypto at checkout", "Status shown live", "Help on Discord"]),
           note),
         el("div", { class: "perks" }, ...product.perks.map((text, index) =>
           el("span", {}, icon(["bolt", "shield", "star"][index % 3]), text))))),
@@ -661,34 +576,29 @@ function signInPage() {
   });
   mode(false);
 
-  const sample = store.products.map(product => {
-    const tier = product.tiers[0];
-    return el("div", { class: "sample-order" }, productIcon(product, 34),
-      el("div", {}, el("b", {}, product.name), el("small", {}, tier.label)),
-      el("div", {}, el("b", {}, hasPrice(tier) ? money(tier.price) : "—"), el("small", { class: "ok" }, "Delivered")));
-  });
-  const visual = el("div", { class: "signin-art" },
-    el("div", { class: "sample card" }, el("header", {}, el("b", {}, "Your orders"), el("small", {}, "Example")), ...sample),
-    el("div", { class: "signin-pitch" },
-      el("h2", {}, "Every key you buy, in one place."),
-      checklist(["Copy your keys again any time", "Open the guide for your product", "Get help from one list of orders"])));
-  if (store.heroImage) {
-    visual.prepend(el("div", { class: "pair" }, el("img", { src: "assets/brand/" + store.heroImage, alt: "" })));
-  }
+  const snow = el("div", { class: "snow", "aria-hidden": "true" }, ...Array.from({ length: 34 }, (_, index) => {
+    const crystal = index % 4 === 0;
+    const flake = el("i", crystal ? { class: "crystal" } : {});
+    flake.style.left = (index * 61.8 % 100) + "%";
+    flake.style.setProperty("--size", (crystal ? 14 + index % 3 * 7 : 3 + index % 5 * 2) + "px");
+    flake.style.animationDuration = (16 + index % 7 * 3) + "s";
+    flake.style.animationDelay = -(index * 2.3) + "s";
+    flake.style.opacity = String(0.25 + index % 4 * 0.12);
+    return flake;
+  }));
 
   return [el("section", { class: "signin-page" },
-    el("div", { class: "signin-side" },
-      el("header", {},
-        el("a", { class: "brand", href: "#/" }, el("img", { src: LOGO, alt: "", width: "32", height: "32" }), el("span", {}, "Fragment")),
-        el("a", { class: "btn ghost", href: "#/" }, "‹  Back to store")),
+    snow,
+    el("header", {},
+      el("a", { class: "brand", href: "/" }, el("img", { src: LOGO, alt: "", width: "32", height: "32" }), el("span", {}, "Fragment")),
+      el("a", { class: "btn ghost", href: "/" }, "‹  Back to store")),
+    el("div", { class: "signin-card" },
+      el("img", { class: "signin-banner", src: "assets/brand/banner.webp", alt: "Fragment. Cheap, affordable, undetected, proficient.", width: "960", height: "538" }),
       el("div", { class: "signin-body" },
-        el("span", { class: "tag" }, icon("lock"), "Customer area"),
         el("h1", {}, "Welcome back"),
-        el("p", {}, "Sign in with the email you ordered with to see your orders, copy your keys and get help."),
-        switcher, form),
-      el("footer", {}, el("span", {}, "New here? Pick a product to get started."),
-        el("nav", {}, el("a", { href: "#/terms" }, "Terms"), el("a", { href: "#/privacy" }, "Privacy"), el("a", { href: "#/support" }, "Support")))),
-    visual)];
+        el("p", {}, "Use the email you ordered with."),
+        switcher, form)),
+    el("footer", {}, el("a", { href: "/terms" }, "Terms"), el("a", { href: "/privacy" }, "Privacy"), el("a", { href: "/refunds" }, "Refunds")))];
 }
 
 function simplePage(title, ...body) {
@@ -725,7 +635,8 @@ function reveal() {
 }
 
 function render() {
-  const [, page = "", id] = window.location.hash.split("/");
+  const [first = "", id] = window.location.pathname.replace(/^\/+|\/+$/g, "").split("/");
+  const page = first === "refunds" ? "refund" : first;
   const product = store.products.find(item => item.id === id);
   if (page === "login" && isHttps(store.loginUrl)) return window.location.assign(store.loginUrl);
   let content;
@@ -735,7 +646,6 @@ function render() {
   else if (page === "reviews") content = reviewsPage();
   else if (page === "status") content = statusPage();
   else if (page === "products") content = [catalogue()];
-  else if (page === "support") content = supportPage();
   else if (page === "login" || page === "keys") content = signInPage();
   else if (Object.hasOwn(PAGES, page)) content = simplePage(PAGES[page][0], ...PAGES[page][1]());
   else content = [hero(), catalogue(), steps(), showcase(), reviews(), faq()];
@@ -744,7 +654,9 @@ function render() {
   document.body.classList.toggle("home", Boolean(view.querySelector(".hero")));
   document.body.classList.toggle("focus", ["guides", "login", "keys"].includes(page));
   for (const link of $("tabs").children) {
-    link.classList.toggle("active", link.getAttribute("href") === (Object.hasOwn(PAGES, page) || ["guides", "reviews", "support", "status", "products", "terms", "privacy", "refund"].includes(page) ? "#/" + page : "#/"));
+    const known = Object.hasOwn(PAGES, page) || ["guides", "reviews", "status", "products", "terms", "privacy", "refund"].includes(page);
+    const current = !known ? "/" : page === "refund" ? "/refunds" : "/" + page;
+    link.classList.toggle("active", link.getAttribute("href") === current);
   }
   window.scrollTo({ top: 0, behavior: "instant" });
 }
@@ -766,12 +678,27 @@ function runLoader() {
 $("pay-row").append(...paymentChips());
 document.querySelectorAll("[data-icon]").forEach(node => node.prepend(icon(node.dataset.icon)));
 $("categories").append(...store.products.map(product =>
-  el("li", {}, el("a", { href: "#/product/" + product.id }, product.name))));
+  el("li", {}, el("a", { href: "/product/" + product.id }, product.name))));
 for (const [id, url] of [["foot-discord", store.discordUrl], ["nav-discord", store.discordUrl]]) {
   if (isHttps(url)) Object.assign($(id), { href: url, target: "_blank", rel: "noopener" });
 }
 document.querySelectorAll("[data-brand]").forEach(node => node.replaceWith(brandIcon(node.dataset.brand)));
-window.addEventListener("hashchange", render);
+// Clean addresses: in-site links change the path without reloading the page.
+function navigate(path) {
+  $("cart-drawer").close();
+  if (window.location.pathname !== path) window.history.pushState(null, "", path);
+  render();
+}
+document.addEventListener("click", event => {
+  const link = event.target.closest("a[href]");
+  if (!link || event.defaultPrevented || event.button !== 0 || link.target) return;
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const url = new URL(link.href);
+  if (url.origin !== window.location.origin || url.pathname.startsWith("/assets/")) return;
+  event.preventDefault();
+  navigate(url.pathname);
+});
+window.addEventListener("popstate", render);
 
 const SMOOTH = ".faq summary, .feature-groups summary";
 function toggleSmoothly(details) {
@@ -797,7 +724,7 @@ document.addEventListener("click", event => {
   event.preventDefault();
   toggleSmoothly(summary.parentElement);
 });
-window.addEventListener("hashchange", () => $("cart-drawer").close());
+window.addEventListener("popstate", () => $("cart-drawer").close());
 document.querySelector(".nav .cart").addEventListener("click", event => {
   event.preventDefault();
   openCart();
@@ -819,5 +746,8 @@ if (window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preferenc
 const markScroll = () => document.body.classList.toggle("scrolled", window.scrollY > 40);
 window.addEventListener("scroll", markScroll, { passive: true });
 markScroll();
+const legacy = window.location.hash.startsWith("#/") ? window.location.hash.slice(1) : null;
+const tidy = (legacy ?? window.location.pathname).replace(/^\/refund\/?$/, "/refunds").replace(/(.)\/+$/, "$1");
+if (legacy !== null || tidy !== window.location.pathname) window.history.replaceState(null, "", tidy + window.location.search);
 render();
 runLoader();
