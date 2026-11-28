@@ -238,31 +238,6 @@ function openSignIn() {
   const close = el("button", { type: "button", class: "popup-close", "aria-label": "Close" }, "✕");
   close.addEventListener("click", () => dialog.close());
 
-  const email = el("input", { type: "email", required: "", placeholder: "you@example.com", autocomplete: "email", id: "signin-email" });
-  const order = el("input", { type: "text", maxlength: "40", placeholder: "Order number", "aria-label": "Order number" });
-  const submit = el("button", { type: "submit", class: "btn primary big" });
-  const result = el("p", { class: "note", "aria-live": "polite" });
-  const switcher = el("div", { class: "switcher" });
-  const form = el("form", {}, el("label", { for: "signin-email" }, "Email"), email, order, submit, result);
-
-  function mode(finding) {
-    order.hidden = !finding;
-    order.required = finding;
-    submit.textContent = finding ? "Find my order  →" : "Email me a sign-in link  →";
-    result.textContent = "";
-    [...switcher.children].forEach((button, index) => button.setAttribute("aria-pressed", String(Boolean(index) === finding)));
-  }
-  ["Sign in", "Find an order"].forEach((label, index) => {
-    const button = el("button", { type: "button" }, label);
-    button.addEventListener("click", () => mode(index === 1));
-    switcher.append(button);
-  });
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    result.textContent = "Email sign-in is not connected yet, so nothing was sent.";
-  });
-  mode(false);
-
   const discord = el("button", { type: "button", class: "btn discord-btn" }, brandIcon("discord"), "Continue with Discord");
   discord.disabled = !Auth.configured();
   const discordNote = el("p", { class: "note", "aria-live": "polite" },
@@ -275,9 +250,7 @@ function openSignIn() {
     el("img", { class: "signin-banner", src: "assets/brand/banner.webp", alt: "Fragment", width: "960", height: "538" }),
     el("div", { class: "popup-body" },
       el("h2", {}, "Welcome back"),
-      el("p", {}, "Use the email you ordered with."),
-      switcher, form,
-      el("div", { class: "or" }, "or"),
+      el("p", {}, "Sign in with your Discord account."),
       discord, discordNote));
   dialog.showModal();
 }
@@ -487,7 +460,7 @@ function renderDrawer() {
     }));
   }
 
-  const note = el("p", { "aria-live": "polite" }, icon("mail"), el("span", {}, "Your key is tied to the email you use at checkout."));
+  const note = el("p", { "aria-live": "polite" }, icon("mail"), el("span", {}, "Sign in with Discord to see your account."));
   const checkout = el("button", { type: "button", class: "btn primary big" }, icon("lock"), "Check out");
   checkout.disabled = !cart.length;
   checkout.addEventListener("click", () => { note.lastChild.textContent = "Cart checkout is not connected yet."; });
