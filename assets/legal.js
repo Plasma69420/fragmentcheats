@@ -23,7 +23,7 @@ window.LEGAL = {
     title: "Privacy Policy",
     sections: [
       ["Scope", "This policy explains what information is handled when you use the Fragment store."],
-      ["What the store handles now", "The store does not currently have accounts, checkout or a contact form, and the email box on the Guides page does not send or save what you type."],
+      ["What the store handles now", "The store does not currently take payments. If you sign in with Discord, your browser receives a temporary access token limited to your basic profile (ID, username and avatar). The token is kept in your browser until it expires or you sign out, and is used to show your profile. Avatars load from Discord."],
       ["Information once orders open", "When you buy or ask for help, we expect to handle your email address, order details, licence key, support messages and technical records such as IP address and browser type. A spoofer or licence system may also need device identifiers; we will describe that before collecting them."],
       ["How it is used", "Information is used to deliver orders, provide support, prevent fraud and abuse, keep the service secure and meet legal duties. We do not sell your personal information."],
       ["Payments", "Card and wallet details are entered with the payment provider and handled under its privacy policy. The store does not receive your full card number."],

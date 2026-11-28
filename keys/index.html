@@ -20,7 +20,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://fragmentcheats.xyz/assets/brand/banner.webp">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;700&display=swap">
-  <link rel="stylesheet" href="assets/styles.css?v=40">
+  <link rel="stylesheet" href="assets/styles.css?v=42">
 </head>
 <body>
   <div id="loader">
@@ -43,6 +43,7 @@
       <a id="nav-discord" href="https://discord.gg/fragment" aria-label="Discord"><i data-brand="discord"></i></a>
       <a class="cart" href="/cart" aria-label="Cart" data-icon="cart"><em id="cart-count" hidden></em></a>
       <a class="signin" href="/login" data-icon="users">Sign in</a>
+      <details class="account" id="account" hidden></details>
     </div>
   </header>
 
@@ -75,10 +76,13 @@
     </div>
   </footer>
 
+  <dialog id="signin-dialog" aria-label="Sign in"></dialog>
+
   <dialog id="cart-drawer" aria-label="Your cart"></dialog>
 
-  <script src="assets/config.js?v=40"></script>
-  <script src="assets/legal.js?v=40"></script>
-  <script src="assets/app.js?v=40"></script>
+  <script src="assets/config.js?v=42"></script>
+  <script src="assets/legal.js?v=42"></script>
+  <script src="assets/auth.js?v=42"></script>
+  <script src="assets/app.js?v=42"></script>
 </body>
 </html>

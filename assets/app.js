@@ -139,7 +139,9 @@ function hero() {
     el("div", { class: "hero-body" },
       el("a", { class: allClean ? "pill" : "pill warn", href: "/status" }, el("i"),
         allClean ? "All products undetected" : clean + " of " + store.products.length + " products undetected"),
-      el("h1", {}, "Own and dominate the lobby."),
+      el("h1", { "aria-label": "Frag out with the best cheats." },
+        el("span", { class: "frag" }, el("img", { src: "assets/brand/f-mark.svg", alt: "", class: "frag-f" }), "rag out"),
+        el("em", {}, "with the best cheats.")),
       el("p", {}, "Fortnite Private and Temp Spoofer, built for players who want the edge. Pick your duration, check the live status and drop in."),
       search,
       el("div", { class: "popular" }, el("small", {}, "Popular"), ...store.products.map(product =>
@@ -230,24 +232,101 @@ function faq() {
       el("details", index ? {} : { open: "" }, el("summary", {}, question), el("p", {}, answer)))));
 }
 
-function guidePage() {
-  const email = el("input", { type: "email", id: "guide-email", placeholder: "you@email.com", required: "", autocomplete: "email" });
+let account = null; // { name, avatar, balance } once Discord confirms the session
+
+function openSignIn() {
+  const dialog = $("signin-dialog");
+  if (account || dialog.open) return;
+  const close = el("button", { type: "button", class: "popup-close", "aria-label": "Close" }, "✕");
+  close.addEventListener("click", () => dialog.close());
+
+  const email = el("input", { type: "email", required: "", placeholder: "you@example.com", autocomplete: "email", id: "signin-email" });
+  const order = el("input", { type: "text", maxlength: "40", placeholder: "Order number", "aria-label": "Order number" });
+  const submit = el("button", { type: "submit", class: "btn primary big" });
   const result = el("p", { class: "note", "aria-live": "polite" });
-  const form = el("form", {},
-    el("label", { for: "guide-email" }, "PURCHASE EMAIL"),
-    el("div", {}, email, el("button", { type: "submit", class: "btn primary" }, "Continue  →")),
-    result);
+  const switcher = el("div", { class: "switcher" });
+  const form = el("form", {}, el("label", { for: "signin-email" }, "Email"), email, order, submit, result);
+
+  function mode(finding) {
+    order.hidden = !finding;
+    order.required = finding;
+    submit.textContent = finding ? "Find my order  →" : "Email me a sign-in link  →";
+    result.textContent = "";
+    [...switcher.children].forEach((button, index) => button.setAttribute("aria-pressed", String(Boolean(index) === finding)));
+  }
+  ["Sign in", "Find an order"].forEach((label, index) => {
+    const button = el("button", { type: "button" }, label);
+    button.addEventListener("click", () => mode(index === 1));
+    switcher.append(button);
+  });
   form.addEventListener("submit", event => {
     event.preventDefault();
-    result.textContent = "Guide lookup is not connected yet, so your email was not sent anywhere.";
+    result.textContent = "Email sign-in is not connected yet, so nothing was sent.";
   });
-  return [el("section", { class: "guide" },
-    el("a", { class: "guide-back", href: "/" }, "← Store"),
-    el("img", { src: LOGO, alt: "" }),
-    el("span", {}, "FRAGMENT"),
-    el("h1", {}, "Welcome to the", el("br"), "Product Guide"),
-    el("p", {}, "Setup steps for your product. Enter the email on your purchase to continue."),
-    form)];
+  mode(false);
+
+  const discord = el("button", { type: "button", class: "btn discord-btn" }, brandIcon("discord"), "Continue with Discord");
+  discord.disabled = !Auth.configured();
+  const discordNote = el("p", { class: "note", "aria-live": "polite" },
+    Auth.configured() ? "Only your username and avatar are requested." : "Discord sign-in is not set up yet.");
+  discord.addEventListener("click", () => {
+    if (!Auth.start()) discordNote.textContent = "Sign-in needs browser storage. Allow it and try again.";
+  });
+
+  dialog.replaceChildren(close,
+    el("img", { class: "signin-banner", src: "assets/brand/banner.webp", alt: "Fragment", width: "960", height: "538" }),
+    el("div", { class: "popup-body" },
+      el("h2", {}, "Welcome back"),
+      el("p", {}, "Use the email you ordered with."),
+      switcher, form,
+      el("div", { class: "or" }, "or"),
+      discord, discordNote));
+  dialog.showModal();
+}
+
+function renderAccount() {
+  const slot = $("account");
+  document.querySelector(".nav .signin").hidden = Boolean(account);
+  slot.hidden = !account;
+  if (!account) return slot.replaceChildren();
+  const out = el("button", { type: "button" }, "Sign out");
+  out.addEventListener("click", () => {
+    Auth.signOut();
+    account = null;
+    renderAccount();
+    navigate("/");
+  });
+  slot.replaceChildren(
+    el("summary", {},
+      el("img", { src: account.avatar, alt: "", width: "34", height: "34" }),
+      el("span", {}, el("b", {}, account.name),
+        el("small", { title: "Site balance" }, account.balance === null ? "Balance —" : "Balance " + money(account.balance)))),
+    el("div", {}, out));
+}
+
+async function loadAccount() {
+  try {
+    const profile = await Auth.profile();
+    if (!profile) return;
+    account = { ...profile, balance: null };
+    $("signin-dialog").close();
+    renderAccount();
+    render();
+    account.balance = await Auth.balance();
+    renderAccount();
+  } catch { /* Discord unreachable: the visitor stays signed out */ }
+}
+
+// Pages that only make sense with an account show a prompt until one is signed in.
+function accountPage(title, signedInText, signedOutText) {
+  if (account) return simplePage(title, el("p", { class: "note" }, signedInText));
+  const button = el("button", { type: "button", class: "btn primary big" }, "Sign in");
+  button.addEventListener("click", openSignIn);
+  return simplePage(title, el("p", { class: "page-sub" }, signedOutText), button);
+}
+
+function guidePage() {
+  return accountPage("Product Guide", "No guides are published yet.", "Sign in to see the setup guide for your product.");
 }
 
 const policyPath = key => key === "refund" ? "/refunds" : "/" + key;
@@ -550,56 +629,6 @@ function productPage(product) {
       el("div", { class: "grid products" }, ...others.map(productCard))) : null)];
 }
 
-function signInPage() {
-  const email = el("input", { type: "email", required: "", placeholder: "you@example.com", autocomplete: "email", id: "signin-email" });
-  const order = el("input", { type: "text", maxlength: "40", placeholder: "Order number", "aria-label": "Order number" });
-  const submit = el("button", { type: "submit", class: "btn primary big" });
-  const result = el("p", { class: "note", "aria-live": "polite" });
-  const switcher = el("div", { class: "switcher" });
-  const form = el("form", {}, el("label", { for: "signin-email" }, "Email"), email, order, submit, result);
-
-  function mode(finding) {
-    order.hidden = !finding;
-    order.required = finding;
-    submit.textContent = finding ? "Find my order  →" : "Email me a sign-in link  →";
-    result.textContent = "";
-    [...switcher.children].forEach((button, index) => button.setAttribute("aria-pressed", String(Boolean(index) === finding)));
-  }
-  ["Sign in", "Find an order"].forEach((label, index) => {
-    const button = el("button", { type: "button" }, label);
-    button.addEventListener("click", () => mode(index === 1));
-    switcher.append(button);
-  });
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    result.textContent = "Sign-in is not connected yet, so nothing was sent.";
-  });
-  mode(false);
-
-  const snow = el("div", { class: "snow", "aria-hidden": "true" }, ...Array.from({ length: 34 }, (_, index) => {
-    const crystal = index % 4 === 0;
-    const flake = el("i", crystal ? { class: "crystal" } : {});
-    flake.style.left = (index * 61.8 % 100) + "%";
-    flake.style.setProperty("--size", (crystal ? 14 + index % 3 * 7 : 3 + index % 5 * 2) + "px");
-    flake.style.animationDuration = (16 + index % 7 * 3) + "s";
-    flake.style.animationDelay = -(index * 2.3) + "s";
-    flake.style.opacity = String(0.25 + index % 4 * 0.12);
-    return flake;
-  }));
-
-  return [el("section", { class: "signin-page" },
-    snow,
-    el("header", {},
-      el("a", { class: "brand", href: "/" }, el("img", { src: LOGO, alt: "", width: "32", height: "32" }), el("span", {}, "Fragment")),
-      el("a", { class: "btn ghost", href: "/" }, "‹  Back to store")),
-    el("div", { class: "signin-card" },
-      el("img", { class: "signin-banner", src: "assets/brand/banner.webp", alt: "Fragment. Cheap, affordable, undetected, proficient.", width: "960", height: "538" }),
-      el("div", { class: "signin-body" },
-        el("h1", {}, "Welcome back"),
-        el("p", {}, "Use the email you ordered with."),
-        switcher, form)),
-    el("footer", {}, el("a", { href: "/terms" }, "Terms"), el("a", { href: "/privacy" }, "Privacy"), el("a", { href: "/refunds" }, "Refunds")))];
-}
 
 function simplePage(title, ...body) {
   return [el("div", { class: "page" }, el("div", { class: "sheet" }, el("h1", {}, title), ...body))];
@@ -638,7 +667,6 @@ function render() {
   const [first = "", id] = window.location.pathname.replace(/^\/+|\/+$/g, "").split("/");
   const page = first === "refunds" ? "refund" : first;
   const product = store.products.find(item => item.id === id);
-  if (page === "login" && isHttps(store.loginUrl)) return window.location.assign(store.loginUrl);
   let content;
   if (page === "product" && product) content = productPage(product);
   else if (page === "guides") content = guidePage();
@@ -646,19 +674,19 @@ function render() {
   else if (page === "reviews") content = reviewsPage();
   else if (page === "status") content = statusPage();
   else if (page === "products") content = [catalogue()];
-  else if (page === "login" || page === "keys") content = signInPage();
+  else if (page === "keys") content = accountPage("My Keys", "You have no keys yet.", "Sign in to see your keys.");
   else if (Object.hasOwn(PAGES, page)) content = simplePage(PAGES[page][0], ...PAGES[page][1]());
   else content = [hero(), catalogue(), steps(), showcase(), reviews(), faq()];
   view.replaceChildren(...content);
   reveal();
   document.body.classList.toggle("home", Boolean(view.querySelector(".hero")));
-  document.body.classList.toggle("focus", ["guides", "login", "keys"].includes(page));
   for (const link of $("tabs").children) {
     const known = Object.hasOwn(PAGES, page) || ["guides", "reviews", "status", "products", "terms", "privacy", "refund"].includes(page);
     const current = !known ? "/" : page === "refund" ? "/refunds" : "/" + page;
     link.classList.toggle("active", link.getAttribute("href") === current);
   }
   window.scrollTo({ top: 0, behavior: "instant" });
+  if (["guides", "keys", "login"].includes(page)) openSignIn();
 }
 
 function runLoader() {
@@ -686,6 +714,7 @@ document.querySelectorAll("[data-brand]").forEach(node => node.replaceWith(brand
 // Clean addresses: in-site links change the path without reloading the page.
 function navigate(path) {
   $("cart-drawer").close();
+  $("signin-dialog").close();
   if (window.location.pathname !== path) window.history.pushState(null, "", path);
   render();
 }
@@ -725,6 +754,20 @@ document.addEventListener("click", event => {
   toggleSmoothly(summary.parentElement);
 });
 window.addEventListener("popstate", () => $("cart-drawer").close());
+Auth.complete();
+document.querySelector(".nav .signin").addEventListener("click", event => {
+  event.preventDefault();
+  openSignIn();
+});
+$("signin-dialog").addEventListener("click", event => {
+  if (event.target === event.currentTarget) event.currentTarget.close();
+});
+$("signin-dialog").addEventListener("close", () => {
+  if (window.location.pathname === "/login") window.history.replaceState(null, "", "/");
+});
+document.addEventListener("click", event => {
+  if (!$("account").contains(event.target)) $("account").open = false;
+});
 document.querySelector(".nav .cart").addEventListener("click", event => {
   event.preventDefault();
   openCart();
@@ -751,3 +794,4 @@ const tidy = (legacy ?? window.location.pathname).replace(/^\/refund\/?$/, "/ref
 if (legacy !== null || tidy !== window.location.pathname) window.history.replaceState(null, "", tidy + window.location.search);
 render();
 runLoader();
+loadAccount();

@@ -5,7 +5,8 @@ const tier = (label, price, popular = false) => ({ label, price, checkoutUrl: nu
 
 window.STORE = {
   discordUrl: "https://discord.gg/fragment",
-  loginUrl: null,     // "https://..."
+  discordClientId: null, // Application ID from discord.com/developers, as a string of digits
+  balanceUrl: null,   // https endpoint returning { "balance": number } for the Bearer token it is sent
   heroImage: "hero.webp", // background art in assets/brand; point it at your own file to replace it
   youtubeId: null,    // 11-character video id
   reviews: [],        // real reviews only: { name, text, stars, product, date }
