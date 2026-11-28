@@ -112,6 +112,12 @@ function showProducts(term) {
   else window.location.hash = "#/products";
 }
 
+function scrollDown() {
+  const button = el("button", { type: "button", class: "down", "aria-label": "Scroll down" }, "⌄");
+  button.addEventListener("click", () => document.querySelector(".flow").closest("section").scrollIntoView({ behavior: "smooth" }));
+  return button;
+}
+
 function hero() {
   const clean = store.products.filter(product => product.status === "Undetected").length;
   const allClean = clean === store.products.length;
@@ -141,7 +147,7 @@ function hero() {
         el("a", { href: "#/product/" + product.id }, product.name)),
         el("a", { href: "#/guides" }, "Setup guides"), el("a", { href: "#/status" }, "Live status")),
       el("div", { class: "pay" }, el("small", {}, "Pay with"), ...paymentChips())),
-    el("a", { class: "down", href: "#/products", "aria-label": "Scroll to products" }, "⌄"));
+    scrollDown());
 }
 
 function catalogue() {
@@ -165,73 +171,25 @@ function catalogue() {
   }
   show("All");
   return el("section", { class: "wrap block", id: "products" },
-    el("div", { class: "split" }, heading("Best sellers", "Start here. Status updates show on every product."), filters),
+    el("div", { class: "split" }, heading("Products", "Pick a product to see its options."), filters),
     grid);
-}
-
-// Looping walkthrough of a sample order; the order number, address, times and key are placeholders.
-function orderDemo() {
-  const product = store.products[0];
-  const tier = product.tiers[0];
-  const badge = el("span", { class: "order-badge" });
-  const progress = el("i");
-  const paid = el("b");
-  const delivered = el("b");
-  const rows = [["Licence key", "FRAG-••••••••-q2"], ["Setup guide", "fragment / guides"], ["Support", "ticket FR-48213"]]
-    .map(([label, value]) => el("div", { class: "order-row" }, el("span", {}, label), el("b", {}, value), icon("copy")));
-  const card = el("div", { class: "card order" },
-    el("header", {}, el("div", {}, el("b", { class: "order-id" }, "Order FR-48213"), el("small", {}, "Example · sent to f••••@gmail.com")), badge),
-    el("div", { class: "bar" }, progress),
-    el("div", { class: "times" }, el("span", {}, "Paid ", paid), el("span", {}, "Delivered ", delivered)),
-    el("div", { class: "order-item" }, productIcon(product, 44),
-      el("div", {}, el("b", {}, product.name), el("small", {}, tier.label + " · ×1")),
-      el("strong", {}, hasPrice(tier) ? money(tier.price) : "—")),
-    ...rows,
-    el("p", { class: "order-foot" }, icon("lock"), "Keep your key private after you copy it."));
-
-  const stages = [
-    { name: "waiting", text: "Waiting for payment", width: 12, hold: 1800 },
-    { name: "paying", text: "Paid, delivering", width: 76, hold: 2200 },
-    { name: "done", text: "Delivered", width: 100, hold: 4600 }
-  ];
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let stage = still ? stages.length - 1 : 0;
-
-  function apply() {
-    const current = stages[stage];
-    card.dataset.stage = current.name;
-    badge.textContent = current.text;
-    progress.style.width = current.width + "%";
-    paid.textContent = stage > 0 ? "14:02:11" : "–";
-    delivered.textContent = stage > 1 ? "14:02:15" : "…";
-  }
-
-  function advance() {
-    if (!card.isConnected) return;
-    stage = (stage + 1) % stages.length;
-    apply();
-    setTimeout(advance, stages[stage].hold);
-  }
-
-  if (!still) setTimeout(advance, stages[0].hold);
-  apply();
-  return card;
 }
 
 function steps() {
   const items = [
-    ["Pick a product", "Choose Fortnite Private or Temp Spoofer and the duration you want."],
-    ["Pay your way", "Card, PayPal, Apple Pay, Google Pay or crypto at checkout."],
-    ["Get your key", "Your key and setup steps stay with your order."]
+    ["store", "Pick a product", "Choose Fortnite Private or Temp Spoofer and the duration you want."],
+    ["cart", "Pay your way", "Card, PayPal, Apple Pay, Google Pay or crypto at checkout."],
+    ["key", "Get your key", "Your key and setup steps stay with your order."]
   ];
-  const tags = [["shield", "Live product status"], ["book", "Guide for every product"], ["chat", "Help on our Discord"]];
-  return el("section", { class: "wrap block columns checkout-flow" },
-    el("div", {},
-      heading("From checkout to key in a few steps", "Pick, pay and set up. Everything stays in one place."),
-      el("ol", { class: "steps" }, ...items.map(([title, text], index) =>
-        el("li", {}, el("em", {}, String(index + 1)), el("div", {}, el("h3", {}, title), el("p", {}, text))))),
-      el("div", { class: "tags" }, ...tags.map(([name, text]) => el("span", {}, icon(name), text)))),
-    orderDemo());
+  const parts = items.flatMap(([name, title, text], index) => [
+    index ? el("li", { class: "flow-arrow", "aria-hidden": "true" }, "\u2192") : null,
+    el("li", { class: "card flow-step" },
+      el("header", {}, el("i", {}, icon(name)), el("em", {}, "Step " + (index + 1))),
+      el("h3", {}, title), el("p", {}, text))
+  ]).filter(Boolean);
+  return el("section", { class: "wrap block" },
+    heading("From checkout to key in a few steps", "Pick, pay and set up."),
+    el("ol", { class: "flow" }, ...parts));
 }
 
 function reviewCard(review) {
@@ -294,7 +252,10 @@ function guidePage() {
 }
 
 function legalPage(doc) {
-  return [el("div", { class: "page" }, el("div", { class: "sheet doc" },
+  const tabs = el("nav", { class: "doc-tabs", "aria-label": "Policies" },
+    ...[["terms", "Terms"], ["privacy", "Privacy"], ["refund", "Refunds"]].map(([key, label]) =>
+      el("a", window.LEGAL[key] === doc ? { href: "#/" + key, class: "active" } : { href: "#/" + key }, label)));
+  return [el("div", { class: "page" }, tabs, el("div", { class: "sheet doc" },
     el("h1", {}, doc.title),
     el("p", { class: "note" }, "Last updated: " + window.LEGAL.updated),
     ...doc.sections.flatMap(([title, ...paragraphs], index) =>
@@ -742,7 +703,7 @@ const PAGES = {
 };
 
 // Sections slide in as they reach the viewport. Content stays visible if the observer is unavailable.
-const REVEAL = ".block, .sub-page > *, .grid.products > *, .steps li, .faq details, .contacts a, .channels > *, .highlights, .feature-groups > *, footer .cols > *";
+const REVEAL = ".block, .sub-page > *, .grid.products > *, .flow > *, .faq details, .contacts a, .channels > *, .highlights, .feature-groups > *, footer .cols > *";
 const canAnimate = "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const revealer = canAnimate ? new IntersectionObserver(entries => {
   for (const entry of entries) {
@@ -777,13 +738,13 @@ function render() {
   else if (page === "support") content = supportPage();
   else if (page === "login" || page === "keys") content = signInPage();
   else if (Object.hasOwn(PAGES, page)) content = simplePage(PAGES[page][0], ...PAGES[page][1]());
-  else content = [hero(), catalogue(), steps(), showcase(), reviews(), faq()];
+  else content = [hero(), steps(), showcase(), reviews(), faq()];
   view.replaceChildren(...content);
   reveal();
   document.body.classList.toggle("home", Boolean(view.querySelector(".hero")));
   document.body.classList.toggle("focus", ["guides", "login", "keys"].includes(page));
   for (const link of $("tabs").children) {
-    link.classList.toggle("active", link.getAttribute("href") === (Object.hasOwn(PAGES, page) || ["guides", "reviews", "support", "status", "products"].includes(page) ? "#/" + page : "#/"));
+    link.classList.toggle("active", link.getAttribute("href") === (Object.hasOwn(PAGES, page) || ["guides", "reviews", "support", "status", "products", "terms", "privacy", "refund"].includes(page) ? "#/" + page : "#/"));
   }
   window.scrollTo({ top: 0, behavior: "instant" });
 }
@@ -811,6 +772,31 @@ for (const [id, url] of [["foot-discord", store.discordUrl], ["nav-discord", sto
 }
 document.querySelectorAll("[data-brand]").forEach(node => node.replaceWith(brandIcon(node.dataset.brand)));
 window.addEventListener("hashchange", render);
+
+const SMOOTH = ".faq summary, .feature-groups summary";
+function toggleSmoothly(details) {
+  const summary = details.querySelector("summary");
+  const closing = details.open && !details.classList.contains("closing");
+  const from = details.offsetHeight;
+  details.running?.cancel();
+  details.classList.toggle("closing", closing);
+  details.open = true;
+  const to = closing ? summary.offsetHeight + details.offsetHeight - details.clientHeight : details.offsetHeight;
+  details.style.overflow = "hidden";
+  const animation = details.animate({ height: [from + "px", to + "px"] }, { duration: 320, easing: "cubic-bezier(.25, .8, .25, 1)" });
+  details.running = animation;
+  animation.onfinish = () => {
+    if (closing) details.open = false;
+    details.classList.remove("closing");
+    details.style.overflow = "";
+  };
+}
+document.addEventListener("click", event => {
+  const summary = event.target.closest(SMOOTH);
+  if (!summary || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  event.preventDefault();
+  toggleSmoothly(summary.parentElement);
+});
 window.addEventListener("hashchange", () => $("cart-drawer").close());
 document.querySelector(".nav .cart").addEventListener("click", event => {
   event.preventDefault();
