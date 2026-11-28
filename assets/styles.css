@@ -539,9 +539,9 @@ body::before { display: none; }
 .popup-body .discord-btn { margin-top: 14px; }
 
 .hero h1 { max-width: 100%; font-size: clamp(44px, 6.2vw, 100px); line-height: 1.04; }
-.hero h1 .frag { display: block; white-space: nowrap; font-size: 1.28em; font-style: italic; }
-.hero h1 .frag-f { height: .76em; width: auto; margin-right: .01em; vertical-align: baseline; }
-.hero h1 em { display: block; font-size: .72em; font-style: normal; color: var(--accent-soft); }
+.hero h1 .frag { display: block; white-space: nowrap; font-size: 1.34em; font-style: italic; letter-spacing: -.05em; line-height: .95; padding-right: .06em; }
+.hero h1 .frag-f { height: .745em; width: auto; margin-right: -.15em; vertical-align: baseline; }
+.hero h1 em { display: block; margin-top: .12em; font-size: .7em; font-style: normal; color: var(--accent-soft); }
 
 @media (max-width: 960px) {
   .flow { flex-direction: column; }
