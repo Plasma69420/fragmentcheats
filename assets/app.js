@@ -585,10 +585,7 @@ function productPage(product) {
             el("div", { class: "stepper" }, step("Decrease quantity", -1, "−"), amount, step("Increase quantity", 1, "+"))),
           el("div", { class: "checkout-actions" }, buy, add),
           checklist(["Card and crypto at checkout", "Status shown live", "Help on Discord"]),
-          note),
-        el("div", { class: "perks" }, ...product.perks.map((text, index) =>
-          el("span", {}, icon(["bolt", "shield", "star"][index % 3]), text))))),
-    el("div", { class: "card info highlights" }, el("h2", {}, "What you get"), checklist(product.highlights)),
+          note))),
     el("h2", { class: "section-title" }, "Features"),
     el("p", { class: "section-sub" }, "Click a category to open or close it."),
     el("div", { class: "feature-groups" }, ...Object.entries(product.features).map(([name, items], index) =>

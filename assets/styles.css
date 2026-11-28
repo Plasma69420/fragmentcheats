@@ -529,6 +529,38 @@ body::before { display: none; }
 .hero h1 { max-width: 100%; font-size: clamp(44px, 6.2vw, 100px); line-height: 1.04; }
 .hero h1 em { display: block; font-style: normal; color: #c184ff; text-shadow: 0 2px 6px rgba(10, 3, 22, .85), 0 6px 40px rgba(10, 3, 22, .8); }
 
+.reviews-page > .crumbs { justify-content: center; }
+.reviews-page > .page-title { text-align: center; }
+.reviews-page > .page-sub { margin-inline: auto; text-align: center; }
+
+@media (min-width: 961px) {
+  .nav { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .nav > .brand { justify-self: start; }
+  .nav nav { margin: 0; }
+  .nav > .actions { justify-self: end; }
+}
+
+/* Compact product page: cards hug their content. */
+.product-top { align-items: start; }
+.product-top .details { flex: none; }
+.product-top .perks { display: flex; flex-wrap: wrap; flex: none; gap: 8px; }
+.product-top .perks span { flex: 1 1 auto; flex-direction: row; justify-content: center; gap: 8px; padding: 11px 14px; border-radius: 11px; white-space: nowrap; }
+.highlights, .feature-groups, .section-title, .section-sub { width: min(860px, 100%); margin-inline: auto; }
+.highlights { margin-top: 28px; padding: 18px 20px; }
+.product-top ~ div .grid.products { width: min(860px, 100%); margin-inline: auto; }
+.highlights h2 { margin-bottom: 12px; font-size: 16px; }
+.section-title { margin-top: 40px; margin-bottom: 6px; font-size: 26px; }
+.section-sub { margin-top: 0; margin-bottom: 14px; }
+.feature-groups { gap: 8px; }
+.feature-groups details { border-radius: 13px; }
+.feature-groups summary { padding: 12px 16px; }
+.feature-groups summary b { font-size: 14px; }
+.feature-groups summary::after { width: 24px; height: 24px; border-radius: 7px; font-size: 15px; }
+.feature-groups .checks, .highlights .checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.feature-groups .checks { padding: 2px 16px 16px; }
+.feature-groups .checks li, .highlights .checks li { margin: 0; padding: 7px 12px 7px 30px; border: 1px solid var(--edge); border-radius: 9px; background: #120e1b; font-size: 12px; line-height: 1.5; }
+.feature-groups .checks li::before, .highlights .checks li::before { left: 11px; }
+
 @media (max-width: 960px) {
   .flow { flex-direction: column; }
   .flow-arrow { rotate: 90deg; }

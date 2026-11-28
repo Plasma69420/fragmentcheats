@@ -18,14 +18,7 @@ window.STORE = {
       icon: "fortnite.svg",
       image: "fortnite-private.webp",
       summary: "Take your gameplay to the next level with our undetectable and exclusive Fortnite Private. Holding over 100+ daily users, secure your spot now!",
-      perks: ["Tournament ready", "Regular updates", "Windows 10 & 11"],
-      highlights: [
-        "No system modifications",
-        "Lightweight and safe for use",
-        "Regular updates keep it undetected",
-        "Tournament ready"
-      ],
-      requirements: ["Windows 10 & 11", "All CPU and GPU hardware", "Tournament ready"],
+      requirements: ["Windows 10 & 11", "All CPU and GPU hardware"],
       features: {
         "Aim": [
           "Enable / disable, smooth and aim speed",
@@ -54,17 +47,6 @@ window.STORE = {
       artPosition: "70% 20%",
       image: "temp-spoofer.webp", // product graphic in assets/brand, 16:9
       summary: "Fragment Temporary Spoofer. Every plan includes the spoofer and all features.",
-      perks: ["Instant delivery", "24/7 support", "Installation video"],
-      highlights: [
-        "Instant delivery",
-        "24/7 customer support",
-        "Detailed installation video",
-        "One-click unban",
-        "TPM bypass",
-        "IP ban fix",
-        "Customer community chat",
-        "AnyDesk support"
-      ],
       requirements: ["All Windows versions, including 10 & 11", "Intel and AMD processors", "All motherboards"],
       features: {
         "Advanced spoofing": [
@@ -73,8 +55,7 @@ window.STORE = {
           "GPU spoofing: NVIDIA and AMD",
           "TPM spoofing",
           "Permanent Ethernet spoofing",
-          "Hyper-V spoofing",
-          "Tournament-safe support"
+          "Hyper-V spoofing"
         ],
         "Features": [
           "SMBIOS / disk / UUID spoofing",
